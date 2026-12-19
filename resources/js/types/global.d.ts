@@ -15,6 +15,8 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             currentTeam: Team | null;
             teams: Team[];
+            toast: { type: 'success' | 'info' | 'warning' | 'error'; message: string } | null;
+            notifications: { id: string; title: string; body: string; createdAt: string | null }[];
             [key: string]: unknown;
         };
     }

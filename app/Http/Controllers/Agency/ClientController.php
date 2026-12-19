@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\Team;
 use App\Policies\HarborPolicy;
 use App\Services\PlanLimiter;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,9 +20,12 @@ class ClientController extends Controller
     {
         abort_unless($policy->manageClients($request->user(), $current_team), 403);
 
+        $search = $request->string('search')->toString();
+        $escaped = addcslashes($search, '%_\\');
+
         $clients = Client::query()
             ->withCount('projects')
-            ->when($request->string('search')->toString(), fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$escaped.'%'))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
@@ -47,7 +51,7 @@ class ClientController extends Controller
             Client::query()->create($data + ['status' => 'active']);
         });
 
-        return back();
+        return Toast::back('Client added.');
     }
 
     public function show(Request $request, Team $current_team, Client $client, HarborPolicy $policy): Response

@@ -7,6 +7,7 @@ use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\Team;
 use App\Policies\HarborPolicy;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -24,7 +25,7 @@ class MilestoneController extends Controller
 
         $project->milestones()->create($data + ['team_id' => $current_team->id]);
 
-        return back();
+        return Toast::back('Milestone added.');
     }
 
     public function complete(Request $request, Team $current_team, Milestone $milestone, HarborPolicy $policy): RedirectResponse
@@ -34,6 +35,6 @@ class MilestoneController extends Controller
 
         $milestone->update(['completed_at' => now()]);
 
-        return back();
+        return Toast::back('Milestone completed.');
     }
 }

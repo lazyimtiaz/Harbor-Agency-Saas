@@ -11,6 +11,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Notifications\TaskCommentNotification;
 use App\Policies\HarborPolicy;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,19 @@ class TaskController extends Controller
                 'position' => $project->tasks()->count(),
             ]);
 
+            if (! empty($data['assignee_id'])) {
+                $assignable = $current_team->memberships()
+                    ->where('user_id', $data['assignee_id'])
+                    ->where('role', '!=', 'client')
+                    ->exists();
+
+                if (! $assignable) {
+                    throw ValidationException::withMessages([
+                        'assignee_id' => 'Choose a teammate from this agency.',
+                    ]);
+                }
+            }
+
             if (! empty($data['depends_on_task_id'])) {
                 $dependsOn = Task::query()->whereKey($data['depends_on_task_id'])->where('project_id', $project->id)->first();
                 abort_unless($dependsOn !== null, 404);
@@ -56,7 +70,7 @@ class TaskController extends Controller
             }
         });
 
-        return back();
+        return Toast::back('Task added.');
     }
 
     public function update(Request $request, Team $current_team, Task $task, HarborPolicy $policy): RedirectResponse
@@ -86,7 +100,7 @@ class TaskController extends Controller
             TaskUpdated::dispatch($locked->fresh());
         });
 
-        return back();
+        return Toast::back('Task moved.');
     }
 
     public function comment(Request $request, Team $current_team, Task $task, HarborPolicy $policy): RedirectResponse
@@ -106,8 +120,12 @@ class TaskController extends Controller
 
         CommentPosted::dispatch($comment);
 
-        $request->user()->notify(new TaskCommentNotification($task, $comment));
+        $task->loadMissing('assignee');
 
-        return back();
+        if ($task->assignee && $task->assignee->id !== $request->user()->id) {
+            $task->assignee->notify(new TaskCommentNotification($task, $comment));
+        }
+
+        return Toast::back('Comment posted.');
     }
 }

@@ -1,4 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { EmptyState } from '@/components/empty-state';
+import { formatMoney } from '@/lib/money';
 
 type Props = {
     client: {
@@ -21,28 +23,42 @@ export default function ClientShow({ client }: Props) {
                 <div>
                     <h1 className="text-2xl font-semibold">{client.name}</h1>
                     <p className="text-muted-foreground text-sm">
-                        {client.company} {client.email}
+                        {[client.company, client.email].filter(Boolean).join(' · ') || 'No contact details'}
                     </p>
                 </div>
-                <section className="rounded-xl border p-4">
-                    <h2 className="mb-3 font-medium">Projects</h2>
-                    {client.projects.map((project) => (
-                        <Link
-                            key={project.id}
-                            href={`/${slug}/projects/${project.id}`}
-                            className="block py-1"
-                        >
-                            {project.name} · {project.status}
-                        </Link>
-                    ))}
+                <section className="rounded-xl border p-4" aria-labelledby="client-projects">
+                    <h2 id="client-projects" className="mb-3 font-medium">
+                        Projects
+                    </h2>
+                    {client.projects.length === 0 ? (
+                        <EmptyState title="No projects" body="Projects for this client will be listed here." />
+                    ) : (
+                        <ul>
+                            {client.projects.map((project) => (
+                                <li key={project.id}>
+                                    <Link href={`/${slug}/projects/${project.id}`} className="block py-1">
+                                        {project.name} · {project.status}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </section>
-                <section className="rounded-xl border p-4">
-                    <h2 className="mb-3 font-medium">Invoices</h2>
-                    {client.invoices.map((invoice) => (
-                        <p key={invoice.id}>
-                            {invoice.number} · {invoice.status} · {invoice.total_cents}
-                        </p>
-                    ))}
+                <section className="rounded-xl border p-4" aria-labelledby="client-invoices">
+                    <h2 id="client-invoices" className="mb-3 font-medium">
+                        Invoices
+                    </h2>
+                    {client.invoices.length === 0 ? (
+                        <EmptyState title="No invoices" body="Invoices issued to this client will be listed here." />
+                    ) : (
+                        <ul>
+                            {client.invoices.map((invoice) => (
+                                <li key={invoice.id} className="py-1">
+                                    {invoice.number} · {invoice.status} · {formatMoney(invoice.total_cents)}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </section>
             </div>
         </>

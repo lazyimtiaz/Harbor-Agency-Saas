@@ -9,6 +9,7 @@ use App\Http\Controllers\Agency\MilestoneController;
 use App\Http\Controllers\Agency\ProjectController;
 use App\Http\Controllers\Agency\TaskController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\Teams\TeamInvitationController;
@@ -60,6 +61,8 @@ Route::prefix('{current_team}')
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
 });
 
 require __DIR__.'/settings.php';

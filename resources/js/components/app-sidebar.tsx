@@ -23,6 +23,7 @@ export function AppSidebar() {
     const role = page.props.currentTeam?.role;
     const dashboardUrl = slug ? dashboard(slug) : '/';
 
+    const canManageClients = role === 'owner' || role === 'admin';
     const mainNavItems: NavItem[] =
         role === 'client' && slug
             ? [{ title: 'Portal', href: `/${slug}/portal`, icon: Briefcase }]
@@ -30,11 +31,19 @@ export function AppSidebar() {
                   { title: 'Dashboard', href: dashboardUrl, icon: LayoutGrid },
                   ...(slug
                       ? [
-                            { title: 'Clients', href: `/${slug}/clients`, icon: Users },
+                            ...(canManageClients
+                                ? [{ title: 'Clients', href: `/${slug}/clients`, icon: Users }]
+                                : []),
                             { title: 'Projects', href: `/${slug}/projects`, icon: FolderKanban },
-                            { title: 'Invoices', href: `/${slug}/invoices`, icon: Receipt },
-                            { title: 'Analytics', href: `/${slug}/analytics`, icon: ChartNoAxesColumn },
-                            { title: 'Billing', href: `/${slug}/billing`, icon: CreditCard },
+                            ...(canManageClients
+                                ? [
+                                      { title: 'Invoices', href: `/${slug}/invoices`, icon: Receipt },
+                                      { title: 'Analytics', href: `/${slug}/analytics`, icon: ChartNoAxesColumn },
+                                  ]
+                                : []),
+                            ...(role === 'owner'
+                                ? [{ title: 'Billing', href: `/${slug}/billing`, icon: CreditCard }]
+                                : []),
                         ]
                       : []),
               ];
