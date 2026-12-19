@@ -1,0 +1,81 @@
+openapi: 3.0.3
+info:
+  title: Harbor API
+  version: 1.0.0
+  description: Agency-scoped API for clients, projects, tasks, and invoices.
+servers:
+  - url: /api/v1
+paths:
+  /tokens:
+    post:
+      summary: Create an API token
+      responses:
+        '200':
+          description: Token issued
+  /{team}/clients:
+    get:
+      summary: List clients
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Paginated clients
+    post:
+      summary: Create a client
+      responses:
+        '201':
+          description: Created
+        '422':
+          description: Validation or plan limit
+  /{team}/projects:
+    get:
+      summary: List projects
+      responses:
+        '200':
+          description: Paginated projects
+  /{team}/tasks:
+    get:
+      summary: List tasks
+      responses:
+        '200':
+          description: Paginated tasks
+  /{team}/invoices:
+    get:
+      summary: List invoices
+      responses:
+        '200':
+          description: Paginated invoices
+    post:
+      summary: Create an invoice
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Created
+        '409':
+          description: Idempotency conflict
+  /{team}/invoices/{invoice}/payments:
+    post:
+      summary: Record a payment
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Recorded
