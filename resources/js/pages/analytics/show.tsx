@@ -1,4 +1,6 @@
 import { Head } from '@inertiajs/react';
+import { EmptyState } from '@/components/empty-state';
+import { formatMoney } from '@/lib/money';
 
 type Props = {
     projects: { id: number; name: string; budget_cents: number; cost_cents: number; profit_cents: number }[];
@@ -10,31 +12,61 @@ export default function AnalyticsShow({ projects, workload, overdue }: Props) {
     return (
         <>
             <Head title="Analytics" />
-            <div className="grid gap-4 p-4 md:grid-cols-3">
-                <section className="rounded-xl border p-4">
-                    <h1 className="mb-3 font-semibold">Profitability</h1>
-                    {projects.map((project) => (
-                        <p key={project.id} className="text-sm">
-                            {project.name}: ${(project.profit_cents / 100).toFixed(2)}
-                        </p>
-                    ))}
-                </section>
-                <section className="rounded-xl border p-4">
-                    <h2 className="mb-3 font-semibold">Workload</h2>
-                    {workload.map((row) => (
-                        <p key={row.assignee_id} className="text-sm">
-                            {row.assignee?.name ?? 'Unassigned'}: {row.open_tasks} open
-                        </p>
-                    ))}
-                </section>
-                <section className="rounded-xl border p-4">
-                    <h2 className="mb-3 font-semibold">Overdue tasks</h2>
-                    {overdue.map((task) => (
-                        <p key={task.id} className="text-sm">
-                            {task.title} · {task.project?.name} · {task.due_on.slice(0, 10)}
-                        </p>
-                    ))}
-                </section>
+            <div className="flex flex-col gap-4 p-4">
+                <div>
+                    <h1 className="text-2xl font-semibold">Analytics</h1>
+                    <p className="text-muted-foreground text-sm">Profitability, workload, and overdue delivery.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-3">
+                    <section className="rounded-xl border p-4" aria-labelledby="profit-heading">
+                        <h2 id="profit-heading" className="mb-3 font-semibold">
+                            Profitability
+                        </h2>
+                        {projects.length === 0 ? (
+                            <EmptyState title="No projects" body="Profit appears once projects have a budget." />
+                        ) : (
+                            <ul className="grid gap-2 text-sm">
+                                {projects.map((project) => (
+                                    <li key={project.id}>
+                                        {project.name}: {formatMoney(project.profit_cents)}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                    <section className="rounded-xl border p-4" aria-labelledby="workload-heading">
+                        <h2 id="workload-heading" className="mb-3 font-semibold">
+                            Workload
+                        </h2>
+                        {workload.length === 0 ? (
+                            <EmptyState title="No assigned work" body="Open tasks with an assignee show up here." />
+                        ) : (
+                            <ul className="grid gap-2 text-sm">
+                                {workload.map((row) => (
+                                    <li key={row.assignee_id}>
+                                        {row.assignee?.name ?? 'Unassigned'}: {row.open_tasks} open
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                    <section className="rounded-xl border p-4" aria-labelledby="analytics-overdue">
+                        <h2 id="analytics-overdue" className="mb-3 font-semibold">
+                            Overdue tasks
+                        </h2>
+                        {overdue.length === 0 ? (
+                            <EmptyState title="Nothing overdue" body="Tasks past their due date are listed here." />
+                        ) : (
+                            <ul className="grid gap-2 text-sm">
+                                {overdue.map((task) => (
+                                    <li key={task.id}>
+                                        {task.title} · {task.project?.name} · {task.due_on.slice(0, 10)}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                </div>
             </div>
         </>
     );

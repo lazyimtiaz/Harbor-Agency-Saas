@@ -28,7 +28,9 @@ class ProjectController extends Controller
                         ->orWhereHas('tasks', fn ($tasks) => $tasks->where('assignee_id', $request->user()->id));
                 });
             })
-            ->when($request->string('search')->toString(), fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($request->string('search')->toString(), function ($query, $search) {
+                $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%');
+            })
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -84,7 +86,9 @@ class ProjectController extends Controller
 
         return Inertia::render('projects/show', [
             'project' => $project,
-            'members' => $current_team->members()->get(['users.id', 'users.name']),
+            'members' => $current_team->members()
+                ->wherePivot('role', '!=', 'client')
+                ->get(['users.id', 'users.name']),
             'canManage' => $policy->manageProjects($request->user(), $current_team),
         ]);
     }

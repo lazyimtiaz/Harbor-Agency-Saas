@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\Team;
 use App\Policies\HarborPolicy;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -54,6 +55,6 @@ class PortalController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back();
+        return Toast::back($data['status'] === 'approved' ? 'Deliverable approved.' : 'Deliverable rejected.');
     }
 }

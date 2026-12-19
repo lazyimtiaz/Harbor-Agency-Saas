@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Team;
 use App\Policies\HarborPolicy;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -26,6 +27,6 @@ class DeliverableController extends Controller
             'status' => 'pending',
         ]);
 
-        return back();
+        return Toast::back('Deliverable added.');
     }
 }

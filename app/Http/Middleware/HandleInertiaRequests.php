@@ -46,6 +46,15 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
+            'toast' => fn () => $request->hasSession() ? $request->session()->get('toast') : null,
+            'notifications' => fn () => $user
+                ? $user->unreadNotifications()->latest()->limit(8)->get()->map(fn ($notification) => [
+                    'id' => $notification->id,
+                    'title' => is_string($notification->data['title'] ?? null) ? $notification->data['title'] : 'Update',
+                    'body' => is_string($notification->data['body'] ?? null) ? $notification->data['body'] : '',
+                    'createdAt' => $notification->created_at?->diffForHumans(),
+                ])->values()
+                : [],
         ];
     }
 }

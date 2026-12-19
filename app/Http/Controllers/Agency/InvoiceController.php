@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\Team;
 use App\Policies\HarborPolicy;
 use App\Services\InvoiceWriter;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -43,7 +44,7 @@ class InvoiceController extends Controller
 
         $writer->create($current_team, $data);
 
-        return back();
+        return Toast::back('Invoice created.');
     }
 
     public function send(Request $request, Team $current_team, Invoice $invoice, HarborPolicy $policy): RedirectResponse
@@ -53,7 +54,7 @@ class InvoiceController extends Controller
 
         SendInvoiceEmail::dispatch($invoice->id);
 
-        return back();
+        return Toast::back('Invoice email queued.');
     }
 
     public function download(Request $request, Team $current_team, Invoice $invoice, HarborPolicy $policy): StreamedResponse
@@ -67,9 +68,9 @@ class InvoiceController extends Controller
             echo "Invoice {$invoice->number}\n";
             echo "Client: {$invoice->client->name}\n";
             echo "Status: {$invoice->status}\n";
-            echo "Total: {$invoice->total_cents}\n";
+            echo 'Total: $'.number_format($invoice->total_cents / 100, 2)."\n";
             foreach ($invoice->lines as $line) {
-                echo "{$line->description} x{$line->quantity} {$line->amount_cents}\n";
+                echo $line->description.' x'.$line->quantity.' $'.number_format($line->amount_cents / 100, 2)."\n";
             }
         }, $invoice->number.'.txt', [
             'Content-Type' => 'text/plain; charset=UTF-8',

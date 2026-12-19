@@ -1,5 +1,7 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
+import { formatMoney } from '@/lib/money';
 
 type Plan = { name: string; price_cents: number; seats: number; clients: number; projects: number };
 
@@ -19,48 +21,77 @@ type Props = {
 };
 
 export default function BillingShow({ plan, plans, usage, stripeConfigured, payments }: Props) {
-    const slug = window.location.pathname.split('/')[1];
+    const slug = usePage().props.currentTeam?.slug;
 
     return (
         <>
             <Head title="Billing" />
             <div className="flex flex-col gap-6 p-4">
-                <h1 className="text-2xl font-semibold">Billing</h1>
+                <div>
+                    <h1 className="text-2xl font-semibold">Billing</h1>
+                    <p className="text-muted-foreground text-sm">Plan limits and recent invoices for this agency.</p>
+                </div>
                 {!stripeConfigured ? (
-                    <p className="rounded-xl border p-4 text-sm">
+                    <p className="rounded-xl border p-4 text-sm" role="status">
                         Live checkout needs Stripe keys. Plan changes are stored locally until those keys are set.
                     </p>
                 ) : null}
-                <div className="grid gap-3 md:grid-cols-3">
-                    <div className="rounded-xl border p-4">Seats {usage.seats}/{usage.seatLimit}</div>
-                    <div className="rounded-xl border p-4">Clients {usage.clients}/{usage.clientLimit}</div>
-                    <div className="rounded-xl border p-4">Projects {usage.projects}/{usage.projectLimit}</div>
-                </div>
+                <dl className="grid gap-3 md:grid-cols-3">
+                    <div className="rounded-xl border p-4">
+                        <dt className="text-muted-foreground text-sm">Seats</dt>
+                        <dd>
+                            {usage.seats}/{usage.seatLimit}
+                        </dd>
+                    </div>
+                    <div className="rounded-xl border p-4">
+                        <dt className="text-muted-foreground text-sm">Clients</dt>
+                        <dd>
+                            {usage.clients}/{usage.clientLimit}
+                        </dd>
+                    </div>
+                    <div className="rounded-xl border p-4">
+                        <dt className="text-muted-foreground text-sm">Projects</dt>
+                        <dd>
+                            {usage.projects}/{usage.projectLimit}
+                        </dd>
+                    </div>
+                </dl>
                 <div className="grid gap-3 md:grid-cols-3">
                     {Object.entries(plans).map(([key, item]) => (
-                        <div key={key} className="rounded-xl border p-4">
-                            <h2 className="font-medium">{item.name}</h2>
-                            <p className="text-sm">${(item.price_cents / 100).toFixed(2)} / month</p>
+                        <section key={key} className="rounded-xl border p-4" aria-labelledby={`plan-${key}`}>
+                            <h2 id={`plan-${key}`} className="font-medium">
+                                {item.name}
+                            </h2>
+                            <p className="text-sm">{formatMoney(item.price_cents)} / month</p>
                             <p className="text-muted-foreground text-sm">
                                 {item.seats} seats · {item.clients} clients · {item.projects} projects
                             </p>
                             <Button
                                 className="mt-3"
                                 variant={plan === key ? 'secondary' : 'default'}
+                                disabled={plan === key}
                                 onClick={() => router.post(`/${slug}/billing`, { plan: key })}
                             >
-                                {plan === key ? 'Current plan' : 'Choose plan'}
+                                {plan === key ? 'Current plan' : `Choose ${item.name}`}
                             </Button>
-                        </div>
+                        </section>
                     ))}
                 </div>
-                <section className="rounded-xl border p-4">
-                    <h2 className="mb-2 font-medium">Recent invoices</h2>
-                    {payments.map((invoice) => (
-                        <p key={invoice.id} className="text-sm">
-                            {invoice.number} · {invoice.status} · {invoice.total_cents}
-                        </p>
-                    ))}
+                <section className="rounded-xl border p-4" aria-labelledby="billing-invoices">
+                    <h2 id="billing-invoices" className="mb-2 font-medium">
+                        Recent invoices
+                    </h2>
+                    {payments.length === 0 ? (
+                        <EmptyState title="No invoices yet" body="Issued invoices will be listed here." />
+                    ) : (
+                        <ul className="grid gap-1 text-sm">
+                            {payments.map((invoice) => (
+                                <li key={invoice.id}>
+                                    {invoice.number} · {invoice.status} · {formatMoney(invoice.total_cents)}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </section>
             </div>
         </>

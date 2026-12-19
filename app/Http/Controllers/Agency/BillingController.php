@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Team;
 use App\Policies\HarborPolicy;
 use App\Services\PlanLimiter;
+use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -54,6 +55,6 @@ class BillingController extends Controller
 
         $current_team->update(['plan' => $data['plan']]);
 
-        return back();
+        return Toast::back('Plan updated.');
     }
 }
